@@ -1,0 +1,80 @@
+CREATE DATABASE IF NOT EXISTS RollCallDB;
+USE RollCallDB;
+
+-- Remove old tables if running again
+DROP PROCEDURE IF EXISTS MergeRollCall;
+DROP TABLE IF EXISTS N_RollCall;
+DROP TABLE IF EXISTS O_RollCall;
+
+-- Create Old Roll Call table
+CREATE TABLE O_RollCall (
+    Roll_No INT PRIMARY KEY,
+    Name VARCHAR(30)
+);
+
+-- Create New Roll Call table
+CREATE TABLE N_RollCall (
+    Roll_No INT PRIMARY KEY,
+    Name VARCHAR(30)
+);
+
+-- Insert sample records
+INSERT INTO O_RollCall VALUES
+(1, 'Amit'),
+(2, 'Rahul'),
+(3, 'Sneha');
+
+INSERT INTO N_RollCall VALUES
+(2, 'Rahul'),
+(3, 'Sneha'),
+(4, 'Priya'),
+(5, 'Neha');
+
+DELIMITER //
+
+CREATE PROCEDURE MergeRollCall(IN p_min_roll INT)
+BEGIN
+    DECLARE v_roll INT;
+    DECLARE v_name VARCHAR(30);
+    DECLARE finished INT DEFAULT 0;
+
+    -- Parameterized cursor
+    DECLARE c1 CURSOR FOR
+        SELECT Roll_No, Name
+        FROM N_RollCall
+        WHERE Roll_No >= p_min_roll;
+
+    -- Exception handling
+    DECLARE CONTINUE HANDLER FOR NOT FOUND
+        SET finished = 1;
+
+    OPEN c1;
+
+    read_loop: LOOP
+        FETCH c1 INTO v_roll, v_name;
+
+        IF finished = 1 THEN
+            LEAVE read_loop;
+        END IF;
+
+        -- Skip records already present
+        IF NOT EXISTS (
+            SELECT 1 FROM O_RollCall
+            WHERE Roll_No = v_roll
+        ) THEN
+            INSERT INTO O_RollCall
+            VALUES (v_roll, v_name);
+        END IF;
+
+    END LOOP;
+
+    CLOSE c1;
+END //
+
+DELIMITER ;
+
+-- Execute procedure
+CALL MergeRollCall(0);
+
+-- Display final merged records
+SELECT * FROM O_RollCall;

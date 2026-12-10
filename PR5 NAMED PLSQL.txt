@@ -1,0 +1,98 @@
+-- PR5: STORED PROCEDURE AND STORED FUNCTION
+
+CREATE DATABASE StudentDB;
+USE StudentDB;
+
+-- 1. Create Tables
+
+CREATE TABLE Stud_Marks (
+    Name VARCHAR(30),
+    Total_Marks INT
+);
+
+CREATE TABLE Result (
+    Roll INT AUTO_INCREMENT PRIMARY KEY,
+    Name VARCHAR(30),
+    Class VARCHAR(30)
+);
+
+-- 2. Insert Records
+
+INSERT INTO Stud_Marks VALUES
+('Karan', 1200),
+('Rahul', 950),
+('Priya', 850),
+('Amit', 700);
+
+-- 3. Create Stored Procedure
+
+DELIMITER //
+
+CREATE PROCEDURE proc_Grade(
+    IN p_name VARCHAR(30),
+    IN p_marks INT
+)
+BEGIN
+    DECLARE v_class VARCHAR(30);
+
+    IF p_marks BETWEEN 990 AND 1500 THEN
+        SET v_class = 'Distinction';
+
+    ELSEIF p_marks BETWEEN 900 AND 989 THEN
+        SET v_class = 'First Class';
+
+    ELSEIF p_marks BETWEEN 825 AND 899 THEN
+        SET v_class = 'Higher Second Class';
+
+    ELSE
+        SET v_class = 'Not Classified';
+    END IF;
+
+    INSERT INTO Result (Name, Class)
+    VALUES (p_name, v_class);
+END //
+
+DELIMITER ;
+
+-- 4. Execute Stored Procedure
+
+CALL proc_Grade('Karan', 1200);
+CALL proc_Grade('Rahul', 950);
+CALL proc_Grade('Priya', 850);
+CALL proc_Grade('Amit', 700);
+
+-- 5. Display Procedure Result
+
+SELECT * FROM Result;
+
+-- 6. Create Stored Function
+
+DELIMITER //
+
+CREATE FUNCTION fn_Grade(p_marks INT)
+RETURNS VARCHAR(30)
+DETERMINISTIC
+BEGIN
+    IF p_marks BETWEEN 990 AND 1500 THEN
+        RETURN 'Distinction';
+
+    ELSEIF p_marks BETWEEN 900 AND 989 THEN
+        RETURN 'First Class';
+
+    ELSEIF p_marks BETWEEN 825 AND 899 THEN
+        RETURN 'Higher Second Class';
+
+    ELSE
+        RETURN 'Not Classified';
+    END IF;
+END //
+
+DELIMITER ;
+
+-- 7. Execute Stored Function
+
+SELECT
+    Name,
+    Total_Marks,
+    fn_Grade(Total_Marks) AS Grade
+FROM Stud_Marks;

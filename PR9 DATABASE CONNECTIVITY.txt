@@ -1,0 +1,94 @@
+In MYSQL
+
+
+CREATE DATABASE StudentDb;
+USE StudentDb;
+
+CREATE TABLE Students (
+    Roll_No INT PRIMARY KEY,
+    Name VARCHAR(30),
+    Age INT,
+    City VARCHAR(30)
+);
+
+INSERT INTO Students VALUES
+(1, 'Amit', 21, 'Pune'),
+(2, 'Rahul', 22, 'Mumbai');
+
+
+IN VS Code
+Filename: student.py
+
+import mysql.connector
+
+# Database connection
+con = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password="root",
+    database="StudentDb"
+)
+
+cur = con.cursor()
+
+while True:
+    print("\n1. Add Student")
+    print("2. View Students")
+    print("3. Update Student")
+    print("4. Delete Student")
+    print("5. Exit")
+
+    ch = int(input("Enter choice: "))
+
+    if ch == 1:
+        r = int(input("Roll No: "))
+        n = input("Name: ")
+        a = int(input("Age: "))
+        c = input("City: ")
+
+        cur.execute(
+            "INSERT INTO Students VALUES (%s,%s,%s,%s)",
+            (r, n, a, c)
+        )
+        con.commit()
+        print("Student Added Successfully")
+
+    elif ch == 2:
+        cur.execute("SELECT * FROM Students")
+        for row in cur.fetchall():
+            print(row)
+
+    elif ch == 3:
+        r = int(input("Enter Roll No: "))
+        n = input("Enter New Name: ")
+
+        cur.execute(
+            "UPDATE Students SET Name=%s WHERE Roll_No=%s",
+            (n, r)
+        )
+        con.commit()
+        print("Student Updated Successfully")
+
+    elif ch == 4:
+        r = int(input("Enter Roll No: "))
+
+        cur.execute(
+            "DELETE FROM Students WHERE Roll_No=%s",
+            (r,)
+        )
+        con.commit()
+        print("Student Deleted Successfully")
+
+    elif ch == 5:
+        break
+
+    else:
+        print("Invalid Choice")
+
+cur.close()
+con.close()
+
+
+IN TERMINAL:
+
+pip install mysql-connector-python

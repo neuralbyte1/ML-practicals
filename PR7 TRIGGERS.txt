@@ -1,0 +1,89 @@
+CREATE DATABASE IF NOT EXISTS LibraryDB2;
+USE LibraryDB2;
+
+-- Remove old tables if running again
+DROP TABLE IF EXISTS Library_Audit;
+DROP TABLE IF EXISTS Library;
+
+-- Create Library table
+CREATE TABLE Library (
+    Book_ID INT PRIMARY KEY,
+    Book_Name VARCHAR(50),
+    Author VARCHAR(50),
+    Price INT
+);
+
+-- Create Library_Audit table
+CREATE TABLE Library_Audit (
+    Book_ID INT,
+    Book_Name VARCHAR(50),
+    Author VARCHAR(50),
+    Price INT,
+    Action_Type VARCHAR(20),
+    Action_Date DATETIME
+);
+
+-- Insert sample records
+INSERT INTO Library VALUES
+(1, 'DBMS', 'Korth', 500),
+(2, 'Python', 'Guido', 600),
+(3, 'Java', 'James', 700);
+
+-- BEFORE UPDATE Trigger
+DELIMITER //
+
+CREATE TRIGGER Before_Update_Library
+BEFORE UPDATE ON Library
+FOR EACH ROW
+BEGIN
+    INSERT INTO Library_Audit
+    VALUES (OLD.Book_ID, OLD.Book_Name, OLD.Author,
+            OLD.Price, 'BEFORE UPDATE', NOW());
+END //
+
+-- AFTER UPDATE Trigger
+CREATE TRIGGER After_Update_Library
+AFTER UPDATE ON Library
+FOR EACH ROW
+BEGIN
+    INSERT INTO Library_Audit
+    VALUES (OLD.Book_ID, OLD.Book_Name, OLD.Author,
+            OLD.Price, 'AFTER UPDATE', NOW());
+END //
+
+-- BEFORE DELETE Trigger
+CREATE TRIGGER Before_Delete_Library
+BEFORE DELETE ON Library
+FOR EACH ROW
+BEGIN
+    INSERT INTO Library_Audit
+    VALUES (OLD.Book_ID, OLD.Book_Name, OLD.Author,
+            OLD.Price, 'BEFORE DELETE', NOW());
+END //
+
+-- AFTER DELETE Trigger
+CREATE TRIGGER After_Delete_Library
+AFTER DELETE ON Library
+FOR EACH ROW
+BEGIN
+    INSERT INTO Library_Audit
+    VALUES (OLD.Book_ID, OLD.Book_Name, OLD.Author,
+            OLD.Price, 'AFTER DELETE', NOW());
+END //
+
+DELIMITER ;
+
+-- Test UPDATE trigger
+UPDATE Library
+SET Price = 800
+WHERE Book_ID = 1;
+
+-- Test DELETE trigger
+DELETE FROM Library
+WHERE Book_ID = 2;
+
+-- Display remaining Library records
+SELECT * FROM Library;
+
+-- Display audit records
+SELECT * FROM Library_Audit;

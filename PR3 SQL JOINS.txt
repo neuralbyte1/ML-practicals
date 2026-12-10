@@ -1,0 +1,91 @@
+CREATE DATABASE Student_DB1;
+USE Student_DB1;
+
+CREATE TABLE Department (
+    Dept_ID INT PRIMARY KEY,
+    Dept_Name VARCHAR(50)
+);
+
+CREATE TABLE Student (
+    ID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Marks INT,
+    Dept_ID INT,
+    FOREIGN KEY (Dept_ID) REFERENCES Department(Dept_ID)
+);
+
+INSERT INTO Department VALUES
+(1, 'AI&DS'),
+(2, 'Computer'),
+(3, 'IT'),
+(4, 'Mechanical');
+
+INSERT INTO Student VALUES
+(101, 'Amit', 85, 1),
+(102, 'Rahul', 75, 2),
+(103, 'Priya', 90, 1),
+(104, 'Sneha', 65, 3),
+(105, 'Karan', 80, 2);
+
+-- 3. INNER JOIN
+SELECT Student.Name, Department.Dept_Name
+FROM Student
+INNER JOIN Department
+ON Student.Dept_ID = Department.Dept_ID;
+
+-- 4. LEFT JOIN
+SELECT Student.Name, Department.Dept_Name
+FROM Student
+LEFT JOIN Department
+ON Student.Dept_ID = Department.Dept_ID;
+
+-- 5. RIGHT JOIN
+SELECT Student.Name, Department.Dept_Name
+FROM Student
+RIGHT JOIN Department
+ON Student.Dept_ID = Department.Dept_ID;
+
+-- 6. CROSS JOIN
+SELECT Student.Name, Department.Dept_Name
+FROM Student
+CROSS JOIN Department;
+
+-- 7. FULL OUTER JOIN (MySQL alternative)
+SELECT Student.Name, Department.Dept_Name
+FROM Student
+LEFT JOIN Department
+ON Student.Dept_ID = Department.Dept_ID
+UNION
+SELECT Student.Name, Department.Dept_Name
+FROM Student
+RIGHT JOIN Department
+ON Student.Dept_ID = Department.Dept_ID;
+
+-- 8. SUBQUERY: Students scoring above average
+SELECT * FROM Student
+WHERE Marks > (SELECT AVG(Marks) FROM Student);
+
+-- 9. SUBQUERY: Students in AI&DS department
+SELECT * FROM Student
+WHERE Dept_ID = (
+    SELECT Dept_ID FROM Department
+    WHERE Dept_Name = 'AI&DS'
+);
+
+-- 10. SUBQUERY using IN
+SELECT * FROM Student
+WHERE Dept_ID IN (
+    SELECT Dept_ID FROM Department
+    WHERE Dept_ID IN (1, 2)
+);
+
+-- 11. CREATE VIEW
+CREATE VIEW Student_Details AS
+SELECT Student.ID, Student.Name, Student.Marks,
+       Department.Dept_Name
+FROM Student
+INNER JOIN Department
+ON Student.Dept_ID = Department.Dept_ID;
+
+-- 12. DISPLAY VIEW
+SELECT * FROM Student_Details;

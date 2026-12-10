@@ -1,0 +1,77 @@
+-- 1. CREATE DATABASE
+CREATE DATABASE LibraryDB;
+USE LibraryDB;
+
+-- 2. CREATE TABLES
+CREATE TABLE Borrower (
+    Roll_no INT,
+    Name VARCHAR(30),
+    Issue_Date DATE,
+    Book_Name VARCHAR(50),
+    Status CHAR(1),
+    PRIMARY KEY (Roll_no, Book_Name)
+);
+
+CREATE TABLE Fine (
+    Roll_no INT,
+    Fine_Date DATE,
+    Amt INT
+);
+
+-- 3. INSERT RECORD
+INSERT INTO Borrower
+VALUES (53, 'Amit', DATE_SUB(CURDATE(), INTERVAL 35 DAY),
+        'IkaGai', 'I');
+
+-- 4. PL/SQL EQUIVALENT: MYSQL PROCEDURE
+DELIMITER //
+
+CREATE PROCEDURE ReturnBook(IN r INT, IN b VARCHAR(50))
+BEGIN
+    DECLARE d INT;
+    DECLARE f INT DEFAULT 0;
+    DECLARE s CHAR(1);
+    DECLARE missing INT DEFAULT 0;
+
+    -- Exception handling
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET missing = 1;
+
+    SELECT Issue_Date, Status INTO @dt, s
+    FROM Borrower WHERE Roll_no = r AND Book_Name = b;
+
+    IF missing = 1 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Book not found';
+    END IF;
+
+    IF s = 'I' THEN
+        SET d = DATEDIFF(CURDATE(), @dt);
+
+        -- Fine calculation
+        IF d BETWEEN 15 AND 30 THEN
+            SET f = d * 5;
+        ELSEIF d > 30 THEN
+            SET f = d * 50;
+        END IF;
+
+        UPDATE Borrower SET Status = 'R'
+        WHERE Roll_no = r AND Book_Name = b;
+
+        IF f > 0 THEN
+            INSERT INTO Fine VALUES (r, CURDATE(), f);
+        END IF;
+
+        SELECT d AS Days, f AS Fine, 'Book Returned' AS Message;
+    ELSE
+        SELECT 'Book Already Returned' AS Message;
+    END IF;
+END //
+
+DELIMITER ;
+
+-- 5. EXECUTE PROCEDURE
+CALL ReturnBook(53, 'IkaGai');
+
+-- 6. DISPLAY RESULTS
+SELECT * FROM Borrower;
+SELECT * FROM Fine;

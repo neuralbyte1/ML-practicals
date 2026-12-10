@@ -1,0 +1,40 @@
+// Select database
+use StudentDB
+
+// Insert records (CREATE)
+db.Students.insertMany([
+    {Roll_No: 1, Name: "Amit", Age: 21, Marks: 85, City: "Pune"},
+    {Roll_No: 2, Name: "Rahul", Age: 22, Marks: 70, City: "Mumbai"},
+    {Roll_No: 3, Name: "Sneha", Age: 21, Marks: 90, City: "Pune"},
+    {Roll_No: 4, Name: "Priya", Age: 23, Marks: 65, City: "Nashik"}
+])
+
+// READ operations
+db.Students.find()
+db.Students.find({City: "Pune"})
+
+// UPDATE operation
+db.Students.updateOne(
+    {Roll_No: 1},
+    {$set: {Marks: 95}}
+)
+
+// DELETE operation
+db.Students.deleteOne({Roll_No: 4})
+
+// Logical operators
+db.Students.find({
+    $and: [{Age: 21}, {Marks: {$gt: 80}}]
+})
+
+db.Students.find({
+    $or: [{City: "Pune"}, {Marks: {$gt: 85}}]
+})
+
+// Save method equivalent (insert or update)
+db.Students.save(
+    {_id: 10, Roll_No: 5, Name: "Neha", Age: 22, Marks: 88, City: "Pune"}
+)
+
+// Display final records
+db.Students.find()
